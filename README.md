@@ -49,6 +49,8 @@ npm install
 npm run dev
 ```
 
+CI is configured to run lint and production build on pull requests and pushes to `main`.
+
 Available scripts:
 
 - `npm run dev` — local development server
