@@ -93,7 +93,7 @@ const Transfer = () => {
         note: "",
       });
       setRequestId(crypto.randomUUID());
-    } catch (_err) {
+    } catch (err) {
       toast.error(err.response?.data?.message || "Transfer Denied");
     } finally {
       setLoading(false);
