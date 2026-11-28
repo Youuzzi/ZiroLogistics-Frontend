@@ -1,8 +1,6 @@
 import {
-  Activity,
   ArrowDownToLine,
   ArrowLeftRight,
-  ArrowUpFromLine,
   Boxes,
   ClipboardList,
   LayoutDashboard,
