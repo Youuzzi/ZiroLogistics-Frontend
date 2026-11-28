@@ -1,40 +1,7 @@
 import { NavLink } from "react-router-dom";
-import {
-  Activity,
-  ArrowDownToLine,
-  ArrowLeftRight,
-  ArrowUpFromLine,
-  Boxes,
-  ClipboardList,
-  LayoutDashboard,
-  Package,
-  Warehouse,
-  X,
-} from "lucide-react";
-import logo from "../assets/Vertical.png";
-
-const groups = [
-  {
-    label: "Workspace",
-    items: [{ label: "Overview", path: "/dashboard", icon: LayoutDashboard }],
-  },
-  {
-    label: "Warehouse setup",
-    items: [
-      { label: "Warehouses", path: "/warehouses", icon: Warehouse },
-      { label: "Item master", path: "/items", icon: Package },
-    ],
-  },
-  {
-    label: "Operations",
-    items: [
-      { label: "Receiving", path: "/inbound", icon: ArrowDownToLine },
-      { label: "Outbound", path: "/outbound", icon: ArrowUpFromLine },
-      { label: "Stock transfer", path: "/transfer", icon: ArrowLeftRight },
-      { label: "Inventory ledger", path: "/ledger", icon: ClipboardList },
-    ],
-  },
-];
+import { Activity, Boxes, X, Warehouse } from "lucide-react";
+import logo from "../../assets/Vertical.png";
+import { navigationGroups } from "../../app/navigation/navigationConfig";
 
 export default function Sidebar({ mobileOpen = false, onNavigate = () => {} }) {
   return (
@@ -77,28 +44,44 @@ export default function Sidebar({ mobileOpen = false, onNavigate = () => {} }) {
         </div>
       </div>
 
-      <nav className="flex-1 space-y-6 overflow-y-auto px-4 py-6" aria-label="Main navigation">
-        {groups.map((group) => (
-          <section key={group.label}>
-            <h2 className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">{group.label}</h2>
+      <nav className="flex-1 space-y-5 overflow-y-auto px-4 py-6" aria-label="Main navigation">
+        {navigationGroups.map((group) => (
+          <section key={group.id}>
+            <h2 className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
+              {group.label}
+            </h2>
             <div className="space-y-1">
-              {group.items.map(({ label, path, icon: Icon }) => (
-                <NavLink
-                  key={path}
-                  to={path}
-                  onClick={onNavigate}
-                  className={({ isActive }) =>
-                    `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors
-                    ${isActive
-                      ? "bg-cyan-50 text-cyan-800 ring-1 ring-cyan-100"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`
-                  }
-                >
-                  <Icon size={17} strokeWidth={1.8} className="shrink-0 opacity-80" />
-                  <span>{label}</span>
-                  {path === "/dashboard" && <Activity size={13} className="ml-auto text-cyan-600" />}
-                </NavLink>
-              ))}
+              {group.items.map(({ id, label, path, icon: Icon, status }) => {
+                const available = status === "available" && Boolean(path);
+                const itemClass = "group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium transition-colors";
+                return available ? (
+                  <NavLink
+                    key={id}
+                    to={path}
+                    onClick={onNavigate}
+                    className={({ isActive }) =>
+                      `${itemClass} ${isActive
+                        ? "bg-cyan-50 text-cyan-800 ring-1 ring-cyan-100"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`
+                    }
+                  >
+                    <Icon size={17} strokeWidth={1.8} className="shrink-0 opacity-80" />
+                    <span>{label}</span>
+                    {id === "dashboard-home" && <Activity size={13} className="ml-auto text-cyan-600" />}
+                  </NavLink>
+                ) : (
+                  <div
+                    key={id}
+                    aria-disabled="true"
+                    title="Planned — not available in this preview"
+                    className={`${itemClass} cursor-not-allowed text-slate-400`}
+                  >
+                    <Icon size={17} strokeWidth={1.8} className="shrink-0 opacity-60" />
+                    <span>{label}</span>
+                    <span className="ml-auto text-[9px] font-semibold uppercase tracking-wide text-slate-300">Soon</span>
+                  </div>
+                );
+              })}
             </div>
           </section>
         ))}
