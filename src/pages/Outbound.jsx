@@ -47,7 +47,7 @@ const Outbound = () => {
         (s) => s.itemSku === sku && s.quantity > 0,
       );
       setAvailableStocks(filtered);
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to check stock locations");
     }
   };
@@ -80,7 +80,7 @@ const Outbound = () => {
         note: "",
       });
       setAvailableStocks([]);
-    } catch (err) {
+    } catch (_err) {
       const msg = err.response?.data?.message || "Dispatch Failed";
       toast.error(msg);
     } finally {
