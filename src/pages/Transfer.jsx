@@ -54,7 +54,7 @@ const Transfer = () => {
       setSourceStocks(
         data.content.filter((s) => s.itemSku === sku && s.quantity > 0),
       );
-    } catch (err) {
+    } catch (_err) {
       toast.error("Stock search failed");
     }
   };
@@ -65,7 +65,7 @@ const Transfer = () => {
       // FIX: Panggil getBinsByWarehouse yang benar
       const { data } = await getBinsByWarehouse(whId);
       setDestBins(data || []);
-    } catch (err) {
+    } catch (_err) {
       toast.error("Target Bins failed");
     }
   };
@@ -93,7 +93,7 @@ const Transfer = () => {
         note: "",
       });
       setRequestId(crypto.randomUUID());
-    } catch (err) {
+    } catch (_err) {
       toast.error(err.response?.data?.message || "Transfer Denied");
     } finally {
       setLoading(false);
