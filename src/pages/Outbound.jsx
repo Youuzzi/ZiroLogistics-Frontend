@@ -80,7 +80,7 @@ const Outbound = () => {
         note: "",
       });
       setAvailableStocks([]);
-    } catch (_err) {
+    } catch (err) {
       const msg = err.response?.data?.message || "Dispatch Failed";
       toast.error(msg);
     } finally {
