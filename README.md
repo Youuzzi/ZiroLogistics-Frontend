@@ -1,169 +1,72 @@
-# ZiroLogistics – Frontend Interface 🖥️🚀
+# ZiroLogistics WMS Frontend
 
-> **Repository:** [github.com/Youuzzi/ZiroLogistics-Frontend](https://github.com/Youuzzi/ZiroLogistics-Frontend)
->
-> Antarmuka modern untuk sistem ZiroLogistics WMS. Dibangun dengan React.js dan Tailwind CSS dengan estetika dark mode minimalis khas Zirocraft Studio.
+Modern warehouse operations workspace for ZiroLogistics. This repository is undergoing a UI/UX and architecture modernization. The current screens are a legacy baseline; the new experience is being developed incrementally.
 
----
+## Related repositories
 
-## 🔗 Related Repository
+- Backend: [Youuzzi/ZiroLogistics-Backend](https://github.com/Youuzzi/ZiroLogistics-Backend)
+- Backend API prefix: `/api/wms/v1`
 
-| Repository     | Link                                                                      | Status |
-| -------------- | ------------------------------------------------------------------------- | ------ |
-| ⚙️ **Backend** | [ZiroLogistics-Backend](https://github.com/Youuzzi/ZiroLogistics-Backend) | Active |
+## Current stack
 
----
+| Layer | Technology |
+|---|---|
+| UI | React 19 |
+| Build/dev | Vite 8 |
+| Styling | Tailwind CSS 4 |
+| Routing | React Router 7 |
+| HTTP | Axios |
+| Icons | Lucide React |
+| Utilities | clsx, tailwind-merge |
+| Feedback | react-hot-toast |
 
-## 🛠️ Tech Stack
+See `package.json` for the exact installed dependency ranges.
 
-| Layer       | Technology                       |
-| ----------- | -------------------------------- |
-| Framework   | React.js 18 (Vite)               |
-| Styling     | Tailwind CSS + Custom Dark Theme |
-| HTTP Client | Axios (dengan JWT Interceptor)   |
-| Routing     | React Router Dom v6              |
-| State       | React useState & useEffect       |
-| Icons       | Lucide React                     |
+## Modernization approach
 
----
+The frontend is being rebuilt around a responsive, operations-first workspace:
 
-## ✨ Fitur Utama
+- Desktop: information-dense warehouse workspace and actionable tables.
+- Tablet: focused operational workflows.
+- Mobile: task-oriented screens and accessible navigation.
+- Synthetic data first, behind replaceable repository/data adapters.
+- Real API adapters added only after endpoint-specific backend contracts are verified.
 
-### 🔐 Authentication
+Frontend route guards, permission-based visibility, and mock tenant context are UX behavior only. They do not provide security; backend authorization and tenant context remain authoritative.
 
-- **Login** — JWT-based authentication dengan penyimpanan token di localStorage
-- **Auto Token Injection** — Axios interceptor otomatis menyisipkan token di setiap request
-- **Route Protection** — Halaman terlindungi, redirect ke login jika tidak authenticated
+Scheduling integrations are not to assume UTC for backend `LocalDateTime` values. Live integration must preserve endpoint-specific request/response shapes, error codes, pagination, idempotency, and concurrency requirements.
 
-### 📊 Dashboard
+## Architecture and implementation plan
 
-- **Summary Cards** — Ringkasan total warehouse, total item, total stok, dan aktivitas terkini
-- **Real-time Data** — Data di-fetch langsung dari backend saat halaman dibuka
+The active frontend architecture, product navigation, multi-device UX standards, and mock/API integration boundaries are documented here:
 
-### 🏬 Warehouse Management
+- [Frontend Architecture](docs/frontend-architecture.md)
+- [Product Navigation and Route Map](docs/frontend-navigation.md)
+- [Responsive and Multi-Device UX Guidelines](docs/frontend-responsive-guidelines.md)
+- [Data Integration Guidelines](docs/frontend-data-integration.md)
 
-- **Daftar Warehouse** — Tampilan semua gudang dengan pagination
-- **Tambah Warehouse** — Form untuk registrasi gudang baru
-- **Navigasi ke Bin** — Klik warehouse untuk lihat daftar bin di dalamnya
+## Local development
 
-### 📦 Bin Management
-
-- **Daftar Bin per Warehouse** — Tampilan semua rak dalam gudang yang dipilih
-- **Tambah Bin** — Form dengan kapasitas berat maksimal, threshold minimum, dan kode bin unik
-- **Capacity Display** — Tampilan visual kapasitas dan occupancy setiap bin
-
-### 🗃️ Item Management
-
-- **Daftar Item** — Tabel produk dengan pagination
-- **Tambah & Edit Item** — CRUD lengkap dengan validasi input
-- **SKU Management** — Setiap item memiliki SKU unik sebagai identifier
-
-### 📥 Inbound (Barang Masuk)
-
-- **Form Inbound** — Pilih item, warehouse, dan bin tujuan
-- **Dynamic Bin Selection** — Bin otomatis difilter berdasarkan warehouse yang dipilih
-- **Quantity & Notes** — Input jumlah barang dan catatan penerimaan
-- **Idempotency Protection** — Mencegah duplikasi proses saat submit berulang
-
-### 📤 Outbound (Barang Keluar)
-
-- **Form Outbound** — Proses pengeluaran barang dengan validasi stok real-time
-- **Stock Validation** — Sistem menolak outbound jika stok tidak mencukupi
-
-### 🔄 Transfer (Pindah Stok)
-
-- **Antar Bin** — Pindahkan stok dari bin satu ke bin lain dalam warehouse
-- **Form Transfer** — Pilih item, bin asal, dan bin tujuan
-
-### 📋 Inventory Stock
-
-- **Tabel Stok** — Tampilan stok real-time per item per warehouse dengan pagination
-- **Stock Level** — Informasi jumlah stok tersedia per lokasi
-
-### 📖 Inventory Ledger
-
-- **Riwayat Pergerakan** — Seluruh history inbound, outbound, dan transfer dengan pagination
-- **Detail Transaksi** — Informasi lengkap setiap pergerakan stok
-
-### 🎨 UI/UX
-
-- **Dark Mode** — Background `#121416` dengan aksen Cyan (`#0dcaf0`) khas Zirocraft
-- **Responsive Sidebar** — Navigasi collapsible untuk mobile dan desktop
-- **Sticky Header** — Header tetap terlihat saat scroll dengan backdrop blur
-- **Pagination Component** — Komponen pagination reusable di seluruh halaman
-- **Error Boundary** — Tampilan error yang informatif jika terjadi crash
-
----
-
-## 📁 Struktur Project
-
-```
-src/
-├── api/
-│   └── api.js              # Axios instance + JWT interceptor + semua API calls
-├── components/
-│   ├── ErrorBoundary.jsx   # Error handling global
-│   ├── MainLayout.jsx      # Layout utama dengan sidebar & header
-│   ├── Pagination.jsx      # Komponen pagination reusable
-│   ├── Sidebar.jsx         # Navigasi sidebar dengan menu items
-│   └── Header.jsx          # Header sticky dengan info user
-├── pages/
-│   ├── Dashboard.jsx       # Halaman dashboard summary
-│   ├── Warehouses.jsx      # Manajemen warehouse
-│   ├── Bins.jsx            # Manajemen bin per warehouse
-│   ├── Items.jsx           # Manajemen item/produk
-│   ├── Inbound.jsx         # Proses barang masuk
-│   ├── Outbound.jsx        # Proses barang keluar
-│   ├── Transfer.jsx        # Pindah stok antar bin
-│   ├── Inventory.jsx       # Monitoring stok real-time
-│   ├── Ledger.jsx          # Riwayat pergerakan stok
-│   └── Login.jsx           # Halaman autentikasi
-└── App.jsx                 # Router & route configuration
-```
-
----
-
-## 🚀 Cara Menjalankan
-
-### Prerequisites
-
-- Node.js 18+
-- Backend ZiroLogistics sudah berjalan di `http://localhost:8080`
-
-### Setup
+Requirements: Node.js and npm compatible with the Vite version in `package.json`.
 
 ```bash
-# Clone repository
-git clone https://github.com/Youuzzi/ZiroLogistics-Frontend.git
-cd ZiroLogistics-Frontend
-
-# Install dependencies
 npm install
-
-# Jalankan development server
 npm run dev
 ```
 
-### Konfigurasi API
+CI is configured to run lint and production build on pull requests and pushes to `main`.
 
-Sesuaikan base URL backend di `src/api/api.js`:
+Available scripts:
 
-```javascript
-const api = axios.create({
-  baseURL: "http://localhost:8080",
-});
-```
+- `npm run dev` — local development server
+- `npm run lint` — ESLint
+- `npm run build` — production build
+- `npm run preview` — serve production build locally
 
----
+## Project status
 
-## 📌 Status Project
+**Modernization in progress.** Legacy routes and screens are not the final product architecture. UI development may use synthetic data, which must be clearly distinguished from live backend data. Backend security and production readiness are tracked separately in the backend repository.
 
-> ⚠️ **In Progress** — Fitur utama sudah berjalan. Masih dalam pengembangan aktif.
+## Developer
 
----
-
-## 👨‍💻 Developer
-
-**Yozi Heru Maulana** — [github.com/Youuzzi](https://github.com/Youuzzi)
-
-_Zirocraft Studio_
+Yozi Heru Maulana — [GitHub @Youuzzi](https://github.com/Youuzzi)

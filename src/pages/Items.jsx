@@ -41,7 +41,7 @@ const Items = () => {
     try {
       const { data } = await getItems();
       setItems(data.content || []);
-    } catch (err) {
+    } catch (_err) {
       toast.error("Database Sync Failed");
     } finally {
       setLoading(false);

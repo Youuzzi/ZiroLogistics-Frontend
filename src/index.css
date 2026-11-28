@@ -1,43 +1,76 @@
 @import "tailwindcss";
 
 :root {
-  --ziro-cyan: #0dcaf0;
-  --ziro-dark: #121416;
-  --ziro-card: #1a1d21;
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --ziro-accent: #0891b2;
+  --ziro-accent-soft: #ecfeff;
+  --ziro-ink: #0f172a;
+  --ziro-muted: #64748b;
+  --ziro-canvas: #f5f7fa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--ziro-canvas);
 }
 
 body {
-  background-color: var(--ziro-dark);
-  color: #e2e8f0;
-  font-family: "Inter", system-ui, sans-serif;
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--ziro-canvas);
+  color: var(--ziro-ink);
 }
 
-/* Custom Scrollbar Zirocraft Style */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #0891b2;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #cffafe;
+  color: #164e63;
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
+  height: 8px;
 }
+
 ::-webkit-scrollbar-track {
-  background: var(--ziro-dark);
+  background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: #2d3139;
-  border-radius: 10px;
+  border-radius: 999px;
+  background: #cbd5e1;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ziro-cyan);
-}
-
-/* Global Cyan Accents */
-.ziro-cyan-glow {
-  text-shadow: 0 0 10px rgba(13, 202, 240, 0.3);
-}
-
-.ziro-border-gradient {
-  border: 1px solid rgba(13, 202, 240, 0.1);
-  transition: all 0.3s ease;
-}
-
-.ziro-border-gradient:hover {
-  border-color: var(--ziro-cyan);
-  box-shadow: 0 0 15px rgba(13, 202, 240, 0.1);
+  background: #94a3b8;
 }
