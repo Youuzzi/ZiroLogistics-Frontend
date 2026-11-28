@@ -79,7 +79,7 @@ const Inbound = () => {
       await processInbound(payload);
       toast.success("Inbound Transaction Recorded");
       setForm({ ...form, quantity: "", referenceNo: "", note: "" });
-    } catch (_err) {
+    } catch (err) {
       const msg = err.response?.data?.message || "Transaction Failed";
       toast.error(msg);
     } finally {
