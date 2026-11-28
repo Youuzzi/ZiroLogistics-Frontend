@@ -1,176 +1,223 @@
-# WMS Frontend Modernization Architecture
+# WMS Frontend Architecture
 
-**Status:** Active foundation  
+**Status:** Target architecture for the active modernization  
 **Repository:** `Youuzzi/ZiroLogistics-Frontend`  
-**Backend API:** `/api/wms/v1`  
-**Approach:** Modernize the existing application incrementally, with UI/domain state separated from mock and HTTP data sources.
+**Backend API prefix:** `/api/wms/v1`
 
-## 1. Objectives
+## 1. Architecture goals
 
-- Replace the legacy, page-centric UI and its ad-hoc navigation with a maintainable WMS workspace.
-- Establish consistent visual hierarchy, responsive behavior, accessible interaction patterns, and predictable operational flows.
-- Build UI workflows against synthetic data first, while keeping repositories replaceable by real API adapters.
-- Keep backend security authoritative. Frontend route guards, permission visibility, tenant context, and mock access checks are UX mechanisms only.
-- Avoid claiming unsupported backend features are operational. Scheduling screens remain blocked until timezone semantics are agreed with the backend contract.
+- Keep product navigation, source-code organization, domain rules, and data access clearly separated.
+- Organize features around warehouse business capabilities rather than legacy page names.
+- Support desktop, tablet, and mobile as deliberately designed experiences, not a desktop layout squeezed into smaller widths.
+- Keep mock data replaceable by verified API adapters without rewriting screens.
+- Make ownership, dependencies, tests, and audit boundaries easy to understand.
+- Do not represent frontend visibility rules or mock authentication as backend security.
 
-## 2. Product experience principles
+## 2. Product navigation
 
-1. **Operations-first:** prioritize work queues, actionable exceptions, and stock/workflow status over decorative dashboards.
-2. **Progressive density:** desktop is a high-information workspace; tablet is a focused workflow workspace; mobile is task-oriented and avoids wide tables.
-3. **Clear hierarchy:** one primary navigation, contextual page heading/breadcrumb, primary action, secondary actions, and content area.
-4. **Consistent states:** every data-backed view supports loading, error, empty, populated, and permission/availability states.
-5. **Accessible by default:** keyboard focus, semantic controls, contrast, reduced-motion consideration, and usable touch targets.
-6. **Trustworthy data presentation:** units, quantities, statuses, identifiers, timestamps, and destructive/irreversible actions are explicit.
+The application navigation is the product-facing information architecture:
 
-## 3. Proposed navigation and domain map
+```text
+ZiroLogistics WMS
+├── Dashboard
+├── Warehouse Management
+│   ├── Warehouses
+│   └── Locations
+├── Inventory
+│   ├── Items
+│   ├── Categories
+│   ├── Stock Overview
+│   └── Stock Adjustments
+├── Inbound
+│   ├── Receiving
+│   └── Putaway
+├── Outbound
+│   ├── Orders
+│   ├── Picking
+│   ├── Packing
+│   └── Shipping
+├── Operations
+│   ├── Transfers
+│   ├── Stock Counts
+│   └── Replenishment
+├── Reports
+└── Administration
+    ├── Users
+    ├── Roles & Permissions
+    └── Tenant Settings
+```
 
-Navigation is grouped by operational responsibility. Labels and routes can be refined during screen design; modules must map to backend-supported domain families.
+This navigation is the source of truth for user-facing labels, grouping, breadcrumbs, route metadata, and device navigation variants. A menu entry does not imply that its backend endpoint or authorization contract is ready. Administration and sensitive actions must remain unavailable or clearly marked until their backend contracts are verified.
 
-- **Overview**
-  - Operations Dashboard
-- **Warehouse Setup**
-  - Warehouses
-  - Locations
-  - Item Master
-  - Categories and Units of Measure
-- **Inbound**
-  - Receiving
-  - Putaway
-- **Inventory**
-  - Stock Overview
-  - Transfers
-  - Stock Counts
-  - Adjustments
-  - Replenishment
-  - Inventory Ledger
-- **Outbound**
-  - Outbound Orders / Shipments
-  - Picking
-  - Packing
-  - Shipping
-- **Reports**
-  - Operational Summary
-- **Administration** (show only when future contract and role context supports it)
-  - Tenant Profile
-  - Users / Memberships
-  - Roles and Permissions
+## 3. Target source structure
 
-The map describes product navigation, not a guarantee that every screen or endpoint is ready for live integration.
+```text
+src/
+├── app/
+│   ├── router/
+│   ├── providers/
+│   ├── config/
+│   └── navigation/
+├── layouts/
+│   ├── desktop/
+│   ├── tablet/
+│   ├── mobile/
+│   └── shared/
+├── components/
+│   ├── ui/
+│   ├── navigation/
+│   ├── data-display/
+│   ├── forms/
+│   ├── feedback/
+│   └── overlays/
+├── features/
+│   ├── dashboard/
+│   ├── warehouse-management/
+│   │   ├── warehouses/
+│   │   └── locations/
+│   ├── inventory/
+│   │   ├── items/
+│   │   ├── categories/
+│   │   ├── stock-overview/
+│   │   └── stock-adjustments/
+│   ├── inbound/
+│   │   ├── receiving/
+│   │   └── putaway/
+│   ├── outbound/
+│   │   ├── orders/
+│   │   ├── picking/
+│   │   ├── packing/
+│   │   └── shipping/
+│   ├── operations/
+│   │   ├── transfers/
+│   │   ├── stock-counts/
+│   │   └── replenishment/
+│   ├── reports/
+│   └── administration/
+│       ├── users/
+│       ├── roles-permissions/
+│       └── tenant-settings/
+├── domain/
+│   ├── warehouse/
+│   ├── inventory/
+│   ├── inbound/
+│   ├── outbound/
+│   ├── operations/
+│   ├── identity/
+│   ├── tenancy/
+│   └── permissions/
+├── data/
+│   ├── mock/
+│   ├── repositories/
+│   ├── contracts/
+│   └── adapters/
+├── hooks/
+│   ├── shared/
+│   └── device/
+├── lib/
+│   ├── api/
+│   ├── auth/
+│   ├── formatting/
+│   ├── validation/
+│   └── utilities/
+├── styles/
+│   ├── tokens/
+│   ├── themes/
+│   └── global/
+├── assets/
+│   ├── images/
+│   ├── icons/
+│   └── fonts/
+└── tests/
+    ├── unit/
+    ├── integration/
+    └── fixtures/
+```
 
-## 4. Frontend architecture
+This is the target structure, not a requirement to create empty directories. A directory is introduced when a real module or responsibility needs it. Existing files are migrated in controlled slices, with imports and routes updated and verified in the same change. Do not delete legacy files until their behavior has been migrated and references audited.
 
-Keep React components free of direct transport calls and mock fixture logic.
+## 4. Responsibilities and dependency rules
 
-Suggested layers:
+- `app/`: application bootstrap, providers, route registration, environment configuration, and navigation metadata.
+- `layouts/`: device-appropriate application shells and shared page framing. Layouts may differ by device; domain rules must not be duplicated there.
+- `components/`: reusable presentation primitives without feature-specific business rules.
+- `features/`: user-facing workflows grouped by business capability. Each feature owns its pages, local components, hooks, validation, and orchestration.
+- `domain/`: shared business concepts, invariants, and safe client-side domain logic. It must not import React or transport clients.
+- `data/`: repository contracts, synthetic fixtures, mock repositories, API adapters, and DTO mapping.
+- `hooks/`: genuinely shared hooks and device capability hooks; feature-specific hooks stay inside their feature.
+- `lib/`: cross-cutting technical utilities such as HTTP client, formatting, validation primitives, and auth integration.
+- `styles/`: design tokens, themes, and global styles.
+- `assets/`: owned static visual assets.
+- `tests/`: cross-feature test setup and shared fixtures. Feature-specific tests may live beside their feature.
 
-- `app/`: app bootstrap, route definitions, app-level providers, route error handling.
-- `layouts/`: authenticated workspace shell, responsive navigation, page container.
-- `components/`: reusable primitives, tables, forms, dialogs, status chips, feedback.
-- `features/<domain>/`: domain screens, UI-specific state, components, validation.
-- `domain/`: shared domain types, status definitions, quantity/date formatting and rules that are safe to express client-side.
-- `data/`: repository interfaces/contracts, mock implementations, API implementations, DTO mapping.
-- `lib/`: HTTP client, environment config, utilities.
-- `styles/`: tokens, global styles, theme, typography.
-- `mocks/`: synthetic fixture data, scenarios, mock repository implementation.
+Dependency direction: UI/features consume domain contracts and repository interfaces; data adapters implement those interfaces. Domain code must not depend on UI, React, or HTTP. Features must not reach into another feature's private files; expose intentional public exports or shared domain contracts instead.
 
-A feature consumes a repository contract. Switching from mock to API changes the provider/configuration and repository implementation, not the screen's internal design.
+## 5. Feature module convention
 
-## 5. Data-source transition
+A feature should contain only folders it actually needs. Example:
 
-Initial development uses synthetic data and explicit scenario states. A future integration layer will implement endpoint-specific contracts.
+```text
+features/inventory/items/
+├── components/
+├── pages/
+├── hooks/
+├── services/
+├── schemas/
+├── utils/
+├── __tests__/
+└── index.js
+```
 
-- Start with `Mock` repositories for visual development, interaction, validation, and edge states.
-- Keep mock data clearly synthetic and do not use it to imply real tenant identity, permissions, inventory, or backend security.
-- Implement `API` adapters only after endpoint-specific verification: method/path, DTO shape, permission, response shape, error codes, pagination, idempotency, concurrency/version rules.
-- Do not assume one response envelope, one pagination model, or universal POST status codes.
-- Do not convert decimal inventory quantities through binary floating-point for arithmetic; use decimal-safe representation/operations.
-- Do not silently interpret backend `LocalDateTime` scheduling fields as UTC instants.
+- `pages/`: route-level screens.
+- `components/`: feature-specific presentation.
+- `hooks/`: feature state and interactions.
+- `services/`: feature use-case orchestration; no direct component-level transport calls.
+- `schemas/`: input and payload validation.
+- `utils/`: feature-local helpers.
+- `__tests__/`: tests close to the behavior.
+- `index.js`: intentional public exports only.
 
-## 6. Responsive workspace behavior
+Avoid creating placeholder files or abstraction layers without a concrete use.
 
-- **Wide desktop:** persistent collapsible navigation, context header, full operational tables and split/detail layouts where useful.
-- **Tablet:** compact navigation and workflow-focused forms; tables can use horizontal scrolling only when necessary.
-- **Mobile:** task-specific cards and concise filters, navigation drawer, prioritized actions, no desktop-sized dashboards squeezed onto a narrow screen.
-- Interactive elements should have adequate touch targets and never depend on hover alone.
+## 6. Multi-device experience
 
-## 7. Core reusable UI inventory
+Desktop, tablet, and mobile are first-class experiences. Their information hierarchy and interaction patterns are designed intentionally for each context. Shared business logic and domain data can be reused while navigation, density, page composition, and task flow adapt to the device. See [Responsive Guidelines](./frontend-responsive-guidelines.md).
 
-Build the foundation before multiplying pages:
+## 7. Data-source strategy
 
-- Design tokens: surfaces, text, borders, accent, semantic colors, radius, shadows, spacing, typography.
-- Buttons: primary, secondary, quiet, destructive; loading and disabled states.
-- Inputs: text, search, select, quantity/decimal, date (subject to backend temporal semantics), field validation.
-- Data display: page heading, breadcrumbs, stat cards, status badges, tables, row actions, pagination, filter bar.
-- Feedback: toast, inline errors, empty states, loading skeletons, retry.
-- Overlay: modal/dialog, confirmation, drawer.
-- Navigation: sidebar, mobile drawer, active route, grouped menu.
-- Operational primitives: quantity display, stock status, workflow timeline, location label.
+Screens consume repository contracts, not mock fixtures or HTTP calls directly. Mock and API adapters implement the same verified contract. See [Data Integration](./frontend-data-integration.md).
 
-## 8. Screen delivery order
+## 8. Backend and security guardrails
 
-1. Workspace shell, navigation, theme tokens, responsive breakpoints.
-2. Dashboard with synthetic operational summaries and exceptions.
-3. Warehouse and location master data.
-4. Item master, categories, and UOM.
-5. Inventory overview and ledger.
-6. Inbound receiving and putaway workflow.
-7. Transfers, stock counts, adjustments, replenishment.
-8. Outbound, picking, packing, and shipping.
-9. Reports.
-10. Tenant identity, membership, role/permission screens only after API/security contract readiness.
-
-The ordering is iterative: screens may be prototyped in parallel, but shared UI/data contracts must be stable first.
-
-## 9. Mock scenario coverage
-
-Fixtures should include realistic-but-fake warehouse names, SKU, quantities, units, statuses, dates, and actors. Scenarios must include:
-
-- Normal populated warehouse with multiple locations.
-- Empty tenant / no warehouse yet.
-- Low-stock and replenishment exceptions.
-- Receiving with partial acceptance and putaway pending.
-- Outbound with pending pick, short-pick, packed, and shipped states.
-- Transfer in progress, partially received, and discrepancy.
-- Stock count variance requiring review.
-- API-like error, validation failure, permission-hidden action, and retry.
-
-## 10. Quality gates
-
-For every implementation PR:
-
-- `npm run lint`
-- `npm run build`
-- Review desktop, tablet, and mobile layouts.
-- Verify keyboard focus and basic accessibility.
-- Test loading, empty, error, populated, and destructive confirmation states for affected screens.
-- Check that mock data remains behind repository/data adapters.
-- Review diff for accidental legacy files or unused CSS/components.
-- CI should run lint and production build; UI tests can be added as the foundation stabilizes.
-
-## 11. Backend integration guardrails
-
-The backend handoff and API v1 reference are the source of truth for live integration. API v1 route families include authentication, invitations, tenant profile, role/permission management, warehouse/location, item master, inventory, receiving/putaway, outbound/picking/packing/shipping, transfers, stock counts/adjustments, replenishment, and operational reports.
-
-Important constraints:
-
-- Tenant context is resolved from the authenticated principal, not trusted client tenant IDs.
+- Backend authorization and tenant isolation remain authoritative.
+- Client-side route guards and hidden menu items are usability controls, not security boundaries.
+- Tenant context is derived from the authenticated backend principal; never trust a client-supplied tenant identifier as authorization.
 - Tenant Owner does not automatically receive inventory-posting rights.
-- Client-side permission gating is not authorization.
-- Authentication, tenant selection, MFA, platform admin, and support-grant flows are not to be fabricated as fully working features.
-- Scheduling UX must not silently assume timezone semantics for current backend `LocalDateTime` fields.
-- Endpoint shapes and pagination are endpoint-specific; verify before integrating.
+- Do not fabricate authentication, MFA, platform administration, support-grant, or tenant lifecycle behavior.
+- Verify each endpoint's method, path, DTO, permission, pagination, error contract, idempotency, and concurrency semantics before wiring it.
+- Do not silently interpret backend `LocalDateTime` scheduling fields as UTC instants.
+- Do not use binary floating-point for inventory quantity arithmetic where decimal-safe handling is required.
 
-## 12. Current legacy application
+## 9. Quality and audit requirements
 
-The current repository is a small React/Vite application with legacy screens and API services for dashboard, warehouses/bins, items, inbound, outbound, transfers, and ledger. The modernization should replace the old shell and page hierarchy in controlled slices rather than trying to preserve legacy layout assumptions. Preserve useful assets and domain behavior only after verifying their relevance; do not blindly reuse the old UI.
+Every implementation slice must:
+- pass `npm run lint` and `npm run build`;
+- include tests for changed business behavior and important state transitions;
+- review desktop, tablet, and mobile behavior;
+- cover loading, error, empty, populated, and unavailable states where applicable;
+- check keyboard access, visible focus, semantic controls, and touch targets;
+- keep mock data behind repository adapters;
+- inspect imports and references before moving or deleting files;
+- update architecture/navigation docs when the product or code structure changes.
 
-## 13. Work checkpoints
+## 10. Migration policy
 
-- [x] Inspect repository baseline, dependencies, routes, services, and existing shell.
-- [x] Read backend integration handoff and API reference.
-- [x] Define/implement initial visual foundation and responsive workspace shell (initial slice; refinement continues).
-- [ ] Introduce domain navigation and feature/data layer conventions.
-- [x] Build initial dashboard with synthetic data (master-data screens remain queued).
-- [ ] Progress operational workflows.
-- [ ] Add automated and manual responsive/interaction verification (CI lint/build workflow added; actual run and device review pending).
-- [ ] Integrate real APIs incrementally after contract review.
+The current repository contains legacy `pages/`, `components/`, `api/`, and `util/` paths. They are migration sources, not the target architecture. Move one coherent feature at a time:
+1. identify current route, UI behavior, API calls, and tests;
+2. define its domain and repository boundary;
+3. migrate implementation and update imports/routes;
+4. verify lint, build, and affected workflows;
+5. remove old files only after confirming no remaining references;
+6. update this document and navigation map.
+
+Do not perform a broad file move that leaves broken imports or silently drops existing workflows.
