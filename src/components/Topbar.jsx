@@ -1,72 +1,54 @@
-import React from "react";
-import { User, Bell, Menu, ShieldCheck } from "lucide-react";
+import { Menu, ChevronDown, Search, HelpCircle } from "lucide-react";
+import { useLocation } from "react-router-dom";
 
-const Topbar = ({ onMenuClick }) => {
-  // --- LOGIC: AMBIL DATA USER DARI SESSION ---
-  const userString = localStorage.getItem("user");
-  const user = userString ? JSON.parse(userString) : null;
+const pageNames = {
+  "/dashboard": "Overview",
+  "/warehouses": "Warehouses",
+  "/items": "Item master",
+  "/inbound": "Receiving",
+  "/outbound": "Outbound",
+  "/transfer": "Stock transfer",
+  "/ledger": "Inventory ledger",
+};
 
-  // --- LOGIC: CLEANING ROLE STRING ---
-  // Menghilangkan "ROLE_" dari backend (misal: ROLE_ADMIN jadi ADMIN)
-  const getDisplayRole = (role) => {
-    if (!role) return "ADMIN"; // Fallback default
-    return role.replace("ROLE_", "").toUpperCase();
-  };
+export default function Topbar({ onMenuClick }) {
+  const location = useLocation();
+  const pageName = pageNames[location.pathname] || "Warehouse operations";
 
   return (
-    <header className="h-24 bg-[#121416]/80 backdrop-blur-xl border-b border-slate-800/50 px-6 md:px-10 flex items-center justify-between sticky top-0 z-30">
-      {/* Sisi Kiri: Info Terminal & Hamburger */}
-      <div className="flex items-center gap-4">
+    <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+      <div className="flex min-w-0 items-center gap-3">
         <button
+          type="button"
           onClick={onMenuClick}
-          className="lg:hidden p-3 bg-slate-800 rounded-xl text-[#0dcaf0] border border-slate-700 active:scale-90 transition-all shadow-lg"
+          aria-label="Open navigation"
+          className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 lg:hidden"
         >
-          <Menu size={24} />
+          <Menu size={19} />
         </button>
-        <div className="flex flex-col">
-          <span className="text-[10px] text-[#0dcaf0] font-black uppercase tracking-[0.3em] opacity-80">
-            Operational Terminal
-          </span>
-          <h3 className="text-white text-lg font-black tracking-tight uppercase italic">
-            Control Center
-          </h3>
+        <div className="min-w-0">
+          <div className="hidden items-center gap-1.5 text-[11px] text-slate-400 sm:flex">
+            <span>Workspace</span><span>/</span><span className="text-slate-600">{pageName}</span>
+          </div>
+          <h1 className="truncate text-sm font-semibold text-slate-900 sm:mt-1 sm:text-base">{pageName}</h1>
         </div>
       </div>
 
-      {/* Sisi Kanan: Profile & Notification */}
-      <div className="flex items-center gap-4 md:gap-8">
-        <button className="relative text-slate-400 hover:text-[#0dcaf0] transition-all p-2 group">
-          <Bell size={22} />
-          <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-[#0dcaf0] rounded-full border-2 border-[#121416] group-hover:scale-125 transition-transform"></span>
-        </button>
-
-        <div className="flex items-center gap-4 pl-4 md:pl-8 border-l border-slate-800">
-          <div className="text-right hidden sm:flex flex-col">
-            {/* NAMA USER OTOMATIS */}
-            <span className="text-sm font-black text-white uppercase tracking-tighter">
-              {user?.name || "UNIDENTIFIED PERSONNEL"}
-            </span>
-
-            {/* ROLE CLEAN (ADMIN / STAFF ONLY) */}
-            <div className="flex items-center justify-end gap-1 mt-1">
-              <ShieldCheck size={15} className="text-[#0dcaf0] opacity-50" />
-              <span className="text-[10px] text-[#0dcaf0] font-black uppercase tracking-widest opacity-70">
-                {getDisplayRole(user?.role)}
-              </span>
-            </div>
-          </div>
-
-          <div className="w-12 h-12 bg-slate-800 border-2 border-slate-700 rounded-2xl flex items-center justify-center text-[#0dcaf0] shadow-[0_0_20px_rgba(0,0,0,0.4)] group hover:border-[#0dcaf0]/50 transition-all">
-            <User
-              size={24}
-              strokeWidth={2.5}
-              className="group-hover:scale-110 transition-transform"
-            />
-          </div>
+      <div className="flex items-center gap-2 sm:gap-3">
+        <div className="hidden h-9 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs text-slate-400 md:flex">
+          <Search size={14} />
+          <span>Search workspace</span>
+          <kbd className="ml-4 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px]">⌘ K</kbd>
         </div>
+        <button type="button" aria-label="Help (preview)" className="rounded-lg p-2 text-slate-500 hover:bg-slate-50">
+          <HelpCircle size={18} />
+        </button>
+        <button type="button" className="flex items-center gap-2 rounded-lg border border-slate-200 px-2 py-1.5 hover:bg-slate-50 sm:px-3">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-[10px] font-bold text-white">D</span>
+          <span className="hidden text-xs font-medium text-slate-700 sm:block">Demo tenant</span>
+          <ChevronDown size={14} className="text-slate-400" />
+        </button>
       </div>
     </header>
   );
-};
-
-export default Topbar;
+}
