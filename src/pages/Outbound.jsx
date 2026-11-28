@@ -32,7 +32,7 @@ const Outbound = () => {
       try {
         const resItems = await getItems(0, 100);
         setItems(resItems.data.content || []);
-      } catch (err) {
+      } catch (_err) {
         toast.error("Failed to sync items");
       }
     };
