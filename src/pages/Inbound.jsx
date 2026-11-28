@@ -40,7 +40,7 @@ const Inbound = () => {
         ]);
         setItems(resItems.data.content || []);
         setWarehouses(resWh.data.content || []);
-      } catch (err) {
+      } catch (_err) {
         toast.error("Failed to sync master data");
       }
     };
