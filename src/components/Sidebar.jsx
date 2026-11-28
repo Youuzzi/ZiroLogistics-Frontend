@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { Activity, Boxes, X, Warehouse } from "lucide-react";
-import logo from "../../assets/Vertical.png";
-import { navigationGroups } from "../../app/navigation/navigationConfig";
+import logo from "../assets/Vertical.png";
+import { navigationGroups } from "../app/navigation/navigationConfig";
 
 export default function Sidebar({ mobileOpen = false, onNavigate = () => {} }) {
   return (
