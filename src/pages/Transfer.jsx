@@ -40,7 +40,7 @@ const Transfer = () => {
         ]);
         setItems(resItems.data.content || []);
         setWarehouses(resWh.data.content || []);
-      } catch (err) {
+      } catch (_err) {
         toast.error("Sync Failed");
       }
     };
@@ -103,7 +103,6 @@ const Transfer = () => {
   const selectedSource = sourceStocks.find(
     (s) => s.binCode === form.sourceBinCode,
   );
-  const selectedItem = items.find((i) => i.sku === form.sku);
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-700">
