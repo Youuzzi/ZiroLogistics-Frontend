@@ -38,7 +38,12 @@ Scheduling integrations are not to assume UTC for backend `LocalDateTime` values
 
 ## Architecture and implementation plan
 
-The active frontend architecture, module navigation, data-source strategy, responsive rules, screen order, mock scenarios, and quality gates are documented in [Frontend Modernization Architecture](docs/frontend-architecture.md).
+The active frontend architecture, product navigation, multi-device UX standards, and mock/API integration boundaries are documented here:
+
+- [Frontend Architecture](docs/frontend-architecture.md)
+- [Product Navigation and Route Map](docs/frontend-navigation.md)
+- [Responsive and Multi-Device UX Guidelines](docs/frontend-responsive-guidelines.md)
+- [Data Integration Guidelines](docs/frontend-data-integration.md)
 
 ## Local development
 
