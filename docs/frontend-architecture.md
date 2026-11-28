@@ -168,9 +168,9 @@ The current repository is a small React/Vite application with legacy screens and
 
 - [x] Inspect repository baseline, dependencies, routes, services, and existing shell.
 - [x] Read backend integration handoff and API reference.
-- [ ] Define/implement visual foundation and responsive workspace shell.
+- [x] Define/implement initial visual foundation and responsive workspace shell (initial slice; refinement continues).
 - [ ] Introduce domain navigation and feature/data layer conventions.
-- [ ] Build dashboard and master-data screens with synthetic data.
+- [x] Build initial dashboard with synthetic data (master-data screens remain queued).
 - [ ] Progress operational workflows.
-- [ ] Add automated and manual responsive/interaction verification.
+- [ ] Add automated and manual responsive/interaction verification (CI lint/build workflow added; actual run and device review pending).
 - [ ] Integrate real APIs incrementally after contract review.
