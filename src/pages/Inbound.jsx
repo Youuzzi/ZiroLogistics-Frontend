@@ -53,7 +53,7 @@ const Inbound = () => {
     try {
       const { data } = await getBinsByWarehouse(whId);
       setBins(data || []);
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to load bins for this terminal");
     }
   };
@@ -79,7 +79,7 @@ const Inbound = () => {
       await processInbound(payload);
       toast.success("Inbound Transaction Recorded");
       setForm({ ...form, quantity: "", referenceNo: "", note: "" });
-    } catch (err) {
+    } catch (_err) {
       const msg = err.response?.data?.message || "Transaction Failed";
       toast.error(msg);
     } finally {
